@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whisper Interface</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <div class="app-container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-wave-square"></i>
+                <h1>Whisper<span>GUI</span></h1>
+            </div>
+            <div class="status-indicator">
+                <span id="status-dot" class="dot"></span>
+                <span id="status-text">Ready</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="glass-panel main-controls">
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="upload">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Upload
+                    </button>
+                    <button class="tab-btn" data-tab="record">
+                        <i class="fa-solid fa-microphone"></i> Record
+                    </button>
+                    <button class="tab-btn" data-tab="models">
+                        <i class="fa-solid fa-layer-group"></i> Models
+                    </button>
+                </div>
+
+                <div class="tab-content active" id="upload-tab">
+                    <div class="drop-zone" id="drop-zone">
+                        <input type="file" id="file-input" hidden accept="audio/*,video/*">
+                        <div class="drop-content">
+                            <i class="fa-solid fa-file-audio"></i>
+                            <p>Drag & Drop audio file here</p>
+                            <span>or click to browse</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="record-tab">
+                    <div class="recorder-interface">
+                        <div class="visualizer" id="visualizer">
+                            <!-- Visualizer bars will be generated here -->
+                        </div>
+                        <div class="timer" id="recording-timer">00:00</div>
+                        <button id="record-btn" class="record-btn">
+                            <i class="fa-solid fa-microphone"></i>
+                        </button>
+                        <p id="record-status">Click to start recording</p>
+                    </div>
+                </div>
+
+                <!-- Models Content -->
+                <div class="tab-content" id="models-tab">
+                    <div class="models-container">
+                        <div class="models-header">
+                            <p>Manage your installed Whisper models. Installed models are stored in
+                                <code>~/.cache/whisper</code>.
+                            </p>
+                            <button class="icon-btn" id="refresh-models" title="Refresh List">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+                        </div>
+                        <div id="model-list" class="model-list">
+                            <!-- Populated by JS -->
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-panel">
+                    <h3>Configuration</h3>
+                    <div class="setting-group">
+                        <label>Model Size</label>
+                        <select id="model-select">
+                            <option value="tiny">Tiny (Fastest)</option>
+                            <option value="base" selected>Base</option>
+                            <option value="small">Small</option>
+                            <option value="medium">Medium</option>
+                            <option value="large">Large (Most Accurate)</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>Task</label>
+                        <div class="toggle-group">
+                            <input type="radio" name="task" id="task-transcribe" value="transcribe" checked>
+                            <label for="task-transcribe">Transcribe</label>
+
+                            <input type="radio" name="task" id="task-translate" value="translate">
+                            <label for="task-translate">Translate (to Eng)</label>
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <label>Language (Optional)</label>
+                        <select id="language-input">
+                            <option value="">Auto-Detect</option>
+                            <option value="en">English</option>
+                            <option value="fr">French</option>
+                            <option value="de">German</option>
+                            <option value="es">Spanish</option>
+                            <option value="it">Italian</option>
+                            <option value="pt">Portuguese</option>
+                            <option value="nl">Dutch</option>
+                            <option value="ja">Japanese</option>
+                            <option value="zh">Chinese</option>
+                            <option value="ru">Russian</option>
+                            <option value="ko">Korean</option>
+                            <option value="pl">Polish</option>
+                            <option value="tr">Turkish</option>
+                            <option value="uk">Ukrainian</option>
+                            <option value="hi">Hindi</option>
+                            <option value="sv">Swedish</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>Output Format</label>
+                        <select id="output-format">
+                            <option value="json" selected>JSON Only</option>
+                            <option value="txt">Text (.txt file)</option>
+                            <option value="srt">Subtitles (.srt)</option>
+                            <option value="vtt">Subtitles (.vtt)</option>
+                            <option value="tsv">TSV</option>
+                            <option value="all">All Formats</option>
+                        </select>
+                    </div>
+
+                    <div class="setting-group col-span-full">
+                        <div class="processing-overlay hidden" id="processing-overlay">
+                            <div class="spinner"></div>
+                            <p id="processing-status">Whisper is transcribing...</p>
+                            <button id="stop-btn" class="btn-delete"
+                                style="margin-top: 1rem; background: rgba(239, 68, 68, 0.2);">
+                                <i class="fa-solid fa-stop"></i> Stop
+                            </button>
+                            <!-- Log Area -->
+                            <div id="processing-log"
+                                style="width: 80%; max-height: 100px; overflow-y: auto; font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem; font-family: monospace; background: rgba(0,0,0,0.3); padding: 0.5rem; border-radius: 8px;">
+                            </div>
+                        </div>
+                        <button id="advanced-toggle" class="advanced-toggle">
+                            <i class="fa-solid fa-sliders"></i> Advanced Settings
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                    </div>
+
+                    <div id="advanced-settings" class="advanced-settings hidden">
+                        <!-- Sampling Config -->
+                        <h4>Sampling</h4>
+                        <div class="setting-row">
+                            <div class="setting-group">
+                                <label title="Number of beams in beam search (default: 5)">Beam Size</label>
+                                <input type="text" id="beam-size" placeholder="5">
+                            </div>
+                            <div class="setting-group">
+                                <label title="Number of candidates when sampling (default: 5)">Best Of</label>
+                                <input type="text" id="best-of" placeholder="5">
+                            </div>
+                            <div class="setting-group">
+                                <label title="Temperature for sampling (default: 0)">Temperature</label>
+                                <input type="text" id="temperature" placeholder="0">
+                            </div>
+                        </div>
+
+                        <!-- Context -->
+                        <h4>Context</h4>
+                        <div class="setting-group col-span-full">
+                            <label>Initial Prompt</label>
+                            <input type="text" id="initial-prompt" placeholder="Optional context to guide the model...">
+                        </div>
+
+                        <!-- Configuration -->
+                        <h4>Configuration</h4>
+                        <div class="setting-row">
+                            <div class="setting-group checkbox">
+                                <input type="checkbox" id="word-timestamps">
+                                <label for="word-timestamps">Word Timestamps</label>
+                            </div>
+                            <div class="setting-group checkbox">
+                                <input type="checkbox" id="fp16" checked>
+                                <label for="fp16">Use FP16</label>
+                            </div>
+                            <div class="setting-group checkbox">
+                                <input type="checkbox" id="condition-prev" checked>
+                                <label for="condition-prev">Condition on Prev Text</label>
+                            </div>
+                        </div>
+
+                        <!-- Thresholds -->
+                        <h4>Thresholds</h4>
+                        <div class="setting-row">
+                            <div class="setting-group">
+                                <label>LogProb</label>
+                                <input type="text" id="logprob-threshold" placeholder="-1.0">
+                            </div>
+                            <div class="setting-group">
+                                <label>No Speech</label>
+                                <input type="text" id="no-speech-threshold" placeholder="0.6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="process-btn" class="primary-btn" disabled>
+                        Start Processing
+                    </button>
+                </div>
+            </div>
+
+            <div class="glass-panel results-panel hidden" id="results-panel">
+                <div class="panel-header">
+                    <h3>Transcription Result</h3>
+                    <div class="actions">
+                        <button class="icon-btn" id="copy-btn" title="Copy to Clipboard">
+                            <i class="fa-solid fa-copy"></i>
+                        </button>
+                        <button class="icon-btn" id="download-btn" title="Download Text">
+                            <i class="fa-solid fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="result-content" id="result-text">
+                    <!-- Text will appear here -->
+                </div>
+                <div class="processing-overlay hidden" id="processing-overlay">
+                    <div class="spinner"></div>
+                    <p>Whisper is listening...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Dependency Setup Modal -->
+    <div class="modal-overlay" id="setup-modal">
+        <div class="modal-content">
+            <h2>Setup Required</h2>
+            <p>Some dependencies are missing. Please install them to continue.</p>
+
+            <div class="dependency-list">
+                <!-- FFmpeg -->
+                <div class="dependency-item">
+                    <div class="dep-info">
+                        <i class="fa-solid fa-film"></i>
+                        <span class="dep-name">FFmpeg</span>
+                    </div>
+                    <div class="dep-action" id="ffmpeg-action">
+                        <span class="dep-status">Checking...</span>
+                    </div>
+                </div>
+
+                <!-- Whisper -->
+                <div class="dependency-item">
+                    <div class="dep-info">
+                        <i class="fa-solid fa-brain"></i>
+                        <span class="dep-name">Whisper AI</span>
+                    </div>
+                    <div class="dep-action" id="whisper-action">
+                        <span class="dep-status">Checking...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="processing-overlay hidden" id="install-overlay"
+                style="position: absolute; border-radius: 24px;">
+                <div class="spinner"></div>
+                <p id="install-text">Installing...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
