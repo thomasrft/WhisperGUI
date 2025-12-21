@@ -56,4 +56,4 @@ The output will be in `src-tauri/target/release/bundle/`.
 
 ## License
 
-[MIT](LICENSE)
+Apache License Version 2.0
